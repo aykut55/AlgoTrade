@@ -1,5 +1,5 @@
 dearpygui==2.3.1
-imgui-bundle==1.92.801
+imgui-bundle==1.93.0
 numpy==2.5.0
 pandas==3.0.3
 pythonnet==3.2.1

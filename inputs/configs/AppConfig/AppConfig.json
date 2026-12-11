@@ -68,8 +68,8 @@
     "RunMode": "TradeOnly",
     "Strategy": {
       "ConfigFile": "StrategyConfig.txt",
-      "Name": "SimpleSuperTrendStrategy",
-      "Version": "v1"
+      "Name": "SimpleComboStrategyRule004",
+      "Version": "v9"
     },
     "Query": {
       "ConfigFile": "QueryConfig.txt",

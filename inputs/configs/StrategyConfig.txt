@@ -46,6 +46,16 @@ SimpleSuperTrendStrategy|v6|ZararKesYuzde|period:int:10|multiplier:double:3.0|pr
 SimpleSuperTrendStrategy|v7|KarAlZararKesYuzde|period:int:10|multiplier:double:3.0|priceSource:string:Close|takeProfitExitModeIndex:int:5|karAlYuzdesi:double:3.0|stopLossExitModeIndex:int:5|zararKesYuzdesi:double:-2.0
 SimpleSuperTrendStrategy|v100|DirectionFlip|period:int:10|multiplier:double:3.0|priceSource:string:Close|buySignalModeIndex:int:1|sellSignalModeIndex:int:1
 
+SimpleComboStrategyRule004|v1|BollingerOnly|ruleModeIndex:int:0
+SimpleComboStrategyRule004|v2|BollingerStochastic|ruleModeIndex:int:1
+SimpleComboStrategyRule004|v3|BollingerMacd|ruleModeIndex:int:2
+SimpleComboStrategyRule004|v4|BollingerAdx|ruleModeIndex:int:3
+SimpleComboStrategyRule004|v5|BollingerRsi|ruleModeIndex:int:4
+SimpleComboStrategyRule004|v6|BollingerHyLy|ruleModeIndex:int:5
+SimpleComboStrategyRule004|v7|BollingerAllConfirm|ruleModeIndex:int:6
+SimpleComboStrategyRule004|v8|BollingerHyLyMacd|ruleModeIndex:int:7
+SimpleComboStrategyRule004|v9|BollingerHyLyAdx|ruleModeIndex:int:8
+
 SimpleParabolicSARStrategy|v1|Default|step:double:0.02|max:double:0.2|priceSource:string:Close
 SimpleParabolicSARStrategy|v2|KarAl|step:double:0.02|max:double:0.2|priceSource:string:Close|takeProfitExitModeIndex:int:4|karAlFiyatSeviyesi:double:5500
 SimpleParabolicSARStrategy|v3|ZararKes|step:double:0.02|max:double:0.2|priceSource:string:Close|stopLossExitModeIndex:int:4|zararKesFiyatSeviyesi:double:-5500

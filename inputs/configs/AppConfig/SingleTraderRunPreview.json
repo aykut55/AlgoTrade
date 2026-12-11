@@ -1,13 +1,11 @@
 {
   "RunMode": "TradeOnly",
   "Strategy": {
-    "StrategyName": "SimpleSuperTrendStrategy",
-    "Version": "v1",
-    "DisplayName": "Default",
+    "StrategyName": "SimpleComboStrategyRule004",
+    "Version": "v9",
+    "DisplayName": "BollingerHyLyAdx",
     "Parameters": {
-      "period": 10,
-      "multiplier": 3,
-      "priceSource": "Close"
+      "ruleModeIndex": 8
     }
   },
   "EquityCurveFilter": {

@@ -383,11 +383,28 @@ class GuiManager:
         self._isDarkTheme = not self._isDarkTheme
         if self._isDarkTheme:
             imgui.style_colors_dark()
+            self._applyLegacyDarkPalette()
         else:
             imgui.style_colors_light()
         self.configManager.set("theme", "dark" if self._isDarkTheme else "light")
         self.configManager.save()
         self._themeApplied = True
+
+    @staticmethod
+    def _applyLegacyDarkPalette():
+        """imgui-bundle 1.93, StyleColorsDark()'in varsayilan renklerini
+        daha gri/opak bir gorunume cekti (WindowBg/FrameBg vs.) - burada
+        1.92.801'deki eski degerler geri pinleniyor (kullanici eski
+        koyu temayi tercih etti, bkz. 2026-12-11 konusmasi)."""
+        style = imgui.get_style()
+        style.set_color_(imgui.Col_.text_disabled, imgui.ImVec4(0.50, 0.50, 0.50, 1.00))
+        style.set_color_(imgui.Col_.window_bg, imgui.ImVec4(0.06, 0.06, 0.06, 0.94))
+        style.set_color_(imgui.Col_.frame_bg, imgui.ImVec4(0.16, 0.29, 0.48, 0.54))
+        style.set_color_(imgui.Col_.frame_bg_hovered, imgui.ImVec4(0.26, 0.59, 0.98, 0.40))
+        style.set_color_(imgui.Col_.frame_bg_active, imgui.ImVec4(0.26, 0.59, 0.98, 0.67))
+        style.set_color_(imgui.Col_.table_header_bg, imgui.ImVec4(0.19, 0.19, 0.20, 1.00))
+        style.set_color_(imgui.Col_.table_border_strong, imgui.ImVec4(0.31, 0.31, 0.35, 1.00))
+        style.set_color_(imgui.Col_.table_border_light, imgui.ImVec4(0.23, 0.23, 0.25, 1.00))
 
     def _applyDebugConfig(self):
         debug = self.configManager.get("debug") or {}
@@ -411,6 +428,7 @@ class GuiManager:
         if not self._themeApplied:
             if self._isDarkTheme:
                 imgui.style_colors_dark()
+                self._applyLegacyDarkPalette()
             else:
                 imgui.style_colors_light()
             self._themeApplied = True

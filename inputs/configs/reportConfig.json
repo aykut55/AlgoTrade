@@ -1243,7 +1243,12 @@
         "Kar/Zarar": true,
         "Bakiye Puan": true,
         "Getiri Puan": true,
-        "Getiri %": true
+        "Getiri %": true,
+        "Açılış Barı": true,
+        "Kapanış Barı": true,
+        "Ham Değişim %": true,
+        "Açık": true,
+        "": true
       }
     },
     "lists": {
