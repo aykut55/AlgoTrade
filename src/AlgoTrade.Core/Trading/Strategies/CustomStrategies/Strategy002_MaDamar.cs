@@ -178,18 +178,30 @@ namespace AlgoTrade.Core.Trading.Strategies
             if (!IsInitialized)
                 return;
 
-            source = Indicators.Trend.ResolvePriceSource(priceSource);
-            fastMA = Indicators.MA.Calculate(source, maMethod, fastPeriod);
-            midMA  = Indicators.MA.Calculate(source, maMethod, midPeriod);
-            slowMA = Indicators.MA.Calculate(source, maMethod, slowPeriod);
-            triggerMA = Indicators.MA.Calculate(source, maMethod, triggerPeriod);
-
-            if (fastMA.Length != barCount || midMA.Length != barCount ||
-                slowMA.Length != barCount || source.Length != barCount || triggerMA.Length != barCount)
+            try
             {
-                throw new InvalidOperationException(
-                    $"Seri uzunluklari uyusmuyor (barCount={barCount}): fastMA={fastMA.Length}, " +
-                    $"midMA={midMA.Length}, slowMA={slowMA.Length}, source={source.Length}");
+                source = Indicators.Trend.ResolvePriceSource(priceSource);
+                fastMA = Indicators.MA.Calculate(source, maMethod, fastPeriod);
+                midMA  = Indicators.MA.Calculate(source, maMethod, midPeriod);
+                slowMA = Indicators.MA.Calculate(source, maMethod, slowPeriod);
+                triggerMA = Indicators.MA.Calculate(source, maMethod, triggerPeriod);
+
+                if (fastMA.Length != barCount || midMA.Length != barCount ||
+                    slowMA.Length != barCount || source.Length != barCount || triggerMA.Length != barCount)
+                {
+                    throw new InvalidOperationException(
+                        $"Seri uzunluklari uyusmuyor (barCount={barCount}): fastMA={fastMA.Length}, " +
+                        $"midMA={midMA.Length}, slowMA={slowMA.Length}, source={source.Length}");
+                }
+            }
+            catch (NotImplementedException)
+            {
+                LogWarning($"[{Name}] UYARI: MA/ResolvePriceSource indikatoru NotImplementedException firlatti. Strateji sinyal uretmeyecek.");
+                source = new double[barCount];
+                fastMA = new double[barCount];
+                midMA  = new double[barCount];
+                slowMA = new double[barCount];
+                triggerMA = new double[barCount];
             }
         }
 

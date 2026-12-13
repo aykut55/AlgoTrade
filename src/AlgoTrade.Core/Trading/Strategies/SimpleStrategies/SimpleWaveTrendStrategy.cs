@@ -55,9 +55,8 @@ namespace AlgoTrade.Core.Trading.Strategies
             double zararKesFiyatSeviyesi = -500.0,
             double karAlYuzdesi = 3.0,
             double zararKesYuzdesi = -2.0,
-            int signalModeIndex = 0,
-            int buySignalModeIndex = -1,
-            int sellSignalModeIndex = -1,
+            int buySignalModeIndex = 0,
+            int sellSignalModeIndex = 0,
             int takeProfitExitModeIndex = -1,
             int stopLossExitModeIndex = -1,
             int flatModeIndex = -1,
@@ -75,8 +74,8 @@ namespace AlgoTrade.Core.Trading.Strategies
             this.zararKesFiyatSeviyesi = zararKesFiyatSeviyesi;
             this.karAlYuzdesi = karAlYuzdesi;
             this.zararKesYuzdesi = zararKesYuzdesi;
-            this.buySignalModeIndex = buySignalModeIndex >= 0 ? buySignalModeIndex : signalModeIndex;
-            this.sellSignalModeIndex = sellSignalModeIndex >= 0 ? sellSignalModeIndex : signalModeIndex;
+            this.buySignalModeIndex = buySignalModeIndex;
+            this.sellSignalModeIndex = sellSignalModeIndex;
             this.takeProfitExitModeIndex = takeProfitExitModeIndex;
             this.stopLossExitModeIndex = stopLossExitModeIndex;
             this.flatModeIndex = flatModeIndex;
@@ -107,7 +106,6 @@ namespace AlgoTrade.Core.Trading.Strategies
             Parameters["ZararKesFiyatSeviyesi"] = zararKesFiyatSeviyesi;
             Parameters["KarAlYuzdesi"] = karAlYuzdesi;
             Parameters["ZararKesYuzdesi"] = zararKesYuzdesi;
-            Parameters["SignalModeIndex"] = signalModeIndex;
             Parameters["BuySignalModeIndex"] = this.buySignalModeIndex;
             Parameters["SellSignalModeIndex"] = this.sellSignalModeIndex;
             Parameters["TakeProfitExitModeIndex"] = takeProfitExitModeIndex;

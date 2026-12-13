@@ -71,11 +71,19 @@ namespace AlgoTrade.Core.Trading.Strategies
             if (!IsInitialized)
                 return;
 
-            source = Indicators.Trend.ResolvePriceSource(priceSource);
-            if (source.Length != barCount)
+            try
             {
-                throw new InvalidOperationException(
-                    $"Seri uzunlugu uyusmuyor (barCount={barCount}): source={source.Length}");
+                source = Indicators.Trend.ResolvePriceSource(priceSource);
+                if (source.Length != barCount)
+                {
+                    throw new InvalidOperationException(
+                        $"Seri uzunlugu uyusmuyor (barCount={barCount}): source={source.Length}");
+                }
+            }
+            catch (NotImplementedException)
+            {
+                LogWarning($"[{Name}] UYARI: ResolvePriceSource NotImplementedException firlatti. Strateji sinyal uretmeyecek.");
+                source = new double[barCount];
             }
             referansSeries = new double[barCount];
         }

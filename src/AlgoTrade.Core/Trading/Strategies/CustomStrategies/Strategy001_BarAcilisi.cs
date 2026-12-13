@@ -63,8 +63,16 @@ namespace AlgoTrade.Core.Trading.Strategies
         private readonly double adxThreshold;
         private double[]? adx;
 
+        // Mode 4/5 TP/SL icin konfigure edilebilir esikler (diger Simple*Strategy dosyalariyla ayni
+        // karAl/zararKes parite standardi - 2026-12 fix, bkz. ca06ca4).
+        private readonly double karAlFiyatSeviyesi;
+        private readonly double zararKesFiyatSeviyesi;
+        private readonly double karAlYuzdesi;
+        private readonly double zararKesYuzdesi;
+
         public Strategy001_BarAcilisi(List<StockData> data, IndicatorManager indicators,
-            int buySignalModeIndex = 0, int sellSignalModeIndex = 0, int takeProfitExitModeIndex = 0, int stopLossExitModeIndex = 0, int flatModeIndex = 0, int skipModeIndex = 0)
+            int buySignalModeIndex = 0, int sellSignalModeIndex = 0, int takeProfitExitModeIndex = 0, int stopLossExitModeIndex = 0, int flatModeIndex = 0, int skipModeIndex = 0,
+            double karAlFiyatSeviyesi = 1000.0, double zararKesFiyatSeviyesi = -500.0, double karAlYuzdesi = 3.0, double zararKesYuzdesi = -2.0)
         {
             this.buySignalModeIndex      = buySignalModeIndex;
             this.sellSignalModeIndex     = sellSignalModeIndex;
@@ -72,6 +80,10 @@ namespace AlgoTrade.Core.Trading.Strategies
             this.stopLossExitModeIndex   = stopLossExitModeIndex;
             this.flatModeIndex           = flatModeIndex;
             this.skipModeIndex           = skipModeIndex;
+            this.karAlFiyatSeviyesi      = karAlFiyatSeviyesi;
+            this.zararKesFiyatSeviyesi   = zararKesFiyatSeviyesi;
+            this.karAlYuzdesi            = karAlYuzdesi;
+            this.zararKesYuzdesi         = zararKesYuzdesi;
 
             // ADX filtresi (buySignalModeIndex/sellSignalModeIndex==1) - sabit, kod icinde atanir (startTime/stopTime ile ayni desen).
             adxPeriod    = 14;
@@ -102,6 +114,10 @@ namespace AlgoTrade.Core.Trading.Strategies
             Parameters["SkipModeIndex"]           = skipModeIndex;
             Parameters["AdxPeriod"]               = adxPeriod;
             Parameters["AdxThreshold"]            = adxThreshold;
+            Parameters["KarAlFiyatSeviyesi"]      = karAlFiyatSeviyesi;
+            Parameters["ZararKesFiyatSeviyesi"]   = zararKesFiyatSeviyesi;
+            Parameters["KarAlYuzdesi"]             = karAlYuzdesi;
+            Parameters["ZararKesYuzdesi"]          = zararKesYuzdesi;
             Parameters["BuyModeEnabled"]          = buyModeEnabled;
             Parameters["SellModeEnabled"]         = sellModeEnabled;
             Parameters["TakeProfitExitModeEnabled"] = takeProfitExitModeEnabled;
@@ -121,7 +137,15 @@ namespace AlgoTrade.Core.Trading.Strategies
             // dayOpenPrice baslangic degeri: ilk barin (index 0) Open'i - bkz. field yorumu.
             dayOpenPrice = openPrices != null && openPrices.Length > 0 ? openPrices[0] : 0.0;
 
-            adx = Indicators.Trend.ADX(adxPeriod);
+            try
+            {
+                adx = Indicators.Trend.ADX(adxPeriod);
+            }
+            catch (NotImplementedException)
+            {
+                LogWarning($"[{Name}] UYARI: ADX indikatoru NotImplementedException firlatti, ADX filtresi devre disi kalacak.");
+                adx = new double[barCount];
+            }
         }
 
         public override TradeSignals OnStep(int currentIndex)
@@ -187,11 +211,14 @@ namespace AlgoTrade.Core.Trading.Strategies
                 else if (buySignalModeIndex == 1)
                 {
                     // 1: Kesisim (crossover) - Close, gunun acilisini sadece YUKARI kestigi anda (bir kere) sinyal uretir
-                    // ADX filtresi: trend gucu (adx[currentIndex]) adxThreshold'un altindaysa kesisim gormezden gelinir -
-                    // amac zayif/yatay piyasada gurultu kaynakli kesisimleri elemek.
                     if (isFirstOfDay)
                         dayOpenPrice = openPrices[currentIndex];
 
+                    if (YukarıKesti(currentIndex, closePrices, dayOpenPrice)) buy = true;
+
+                    // ADX filtreli alternatif (denendi, su an kullanilmiyor): trend gucu (adx[currentIndex])
+                    // adxThreshold'un altindaysa kesisim gormezden gelinir - amac zayif/yatay piyasada
+                    // gurultu kaynakli kesisimleri elemek.
                     /*bool strongTrend = adx != null && currentIndex < adx.Length && !double.IsNaN(adx[currentIndex]) && adx[currentIndex] > adxThreshold;
 
                     if (strongTrend && YukarıKesti(currentIndex, closePrices, dayOpenPrice)) buy = true;*/
@@ -220,7 +247,7 @@ namespace AlgoTrade.Core.Trading.Strategies
                 }
                 else if (buySignalModeIndex == 4)
                 {
-
+                    // 4: PLACEHOLDER, henuz okunmuyor - secilirse buy hep false kalir.
                 }
                 else if (buySignalModeIndex == 5)
                 {
@@ -277,11 +304,14 @@ namespace AlgoTrade.Core.Trading.Strategies
                 else if (sellSignalModeIndex == 1)
                 {
                     // 1: Kesisim (crossover) - Close, gunun acilisini sadece ASAGI kestigi anda (bir kere) sinyal uretir
-                    // ADX filtresi: trend gucu (adx[currentIndex]) adxThreshold'un altindaysa kesisim gormezden gelinir -
-                    // amac zayif/yatay piyasada gurultu kaynakli kesisimleri elemek.
                     if (isFirstOfDay)
                         dayOpenPrice = openPrices[currentIndex];
 
+                    if (AsagiKesti(currentIndex, closePrices, dayOpenPrice)) sell = true;
+
+                    // ADX filtreli alternatif (denendi, su an kullanilmiyor): trend gucu (adx[currentIndex])
+                    // adxThreshold'un altindaysa kesisim gormezden gelinir - amac zayif/yatay piyasada
+                    // gurultu kaynakli kesisimleri elemek.
                     /*bool strongTrend = adx != null && currentIndex < adx.Length && !double.IsNaN(adx[currentIndex]) && adx[currentIndex] > adxThreshold;
 
                     if (strongTrend && AsagiKesti(currentIndex, closePrices, dayOpenPrice)) sell = true;*/
@@ -310,7 +340,7 @@ namespace AlgoTrade.Core.Trading.Strategies
                 }
                 else if (sellSignalModeIndex == 4)
                 {
-
+                    // 4: PLACEHOLDER, henuz okunmuyor - secilirse sell hep false kalir.
                 }
                 else if (sellSignalModeIndex == 5)
                 {
@@ -374,12 +404,12 @@ namespace AlgoTrade.Core.Trading.Strategies
                 else if (takeProfitExitModeIndex == 4)
                 {
                     // 4: Anlık kar/zarar fiyat seviyesi (pozisyon bazlı)
-                    takeProfit = Trader.karAlZararKes.KarZararFiyatSeviyesindenKarAlHesapla(currentIndex, 1000.0) != 0;
+                    takeProfit = Trader.karAlZararKes.KarZararFiyatSeviyesindenKarAlHesapla(currentIndex, karAlFiyatSeviyesi) != 0;
                 }
                 else if (takeProfitExitModeIndex == 5)
                 {
                     // 5: Anlık kar/zarar yüzdesi (pozisyon bazlı)
-                    takeProfit = Trader.karAlZararKes.KarZararYuzdesindenKarAlHesapla(currentIndex, 3.0) != 0;
+                    takeProfit = Trader.karAlZararKes.KarZararYuzdesindenKarAlHesapla(currentIndex, karAlYuzdesi) != 0;
                 }
             }
 
@@ -408,12 +438,12 @@ namespace AlgoTrade.Core.Trading.Strategies
                 else if (stopLossExitModeIndex == 4)
                 {
                     // 4: Anlık kar/zarar fiyat seviyesi (pozisyon bazlı)
-                    stopLoss = Trader.karAlZararKes.KarZararFiyatSeviyesindenZararKesHesapla(currentIndex, -500.0) != 0;
+                    stopLoss = Trader.karAlZararKes.KarZararFiyatSeviyesindenZararKesHesapla(currentIndex, zararKesFiyatSeviyesi) != 0;
                 }
                 else if (stopLossExitModeIndex == 5)
                 {
                     // 5: Anlık kar/zarar yüzdesi (pozisyon bazlı)
-                    stopLoss = Trader.karAlZararKes.KarZararYuzdesindenZararKesHesapla(currentIndex, -2.0) != 0;
+                    stopLoss = Trader.karAlZararKes.KarZararYuzdesindenZararKesHesapla(currentIndex, zararKesYuzdesi) != 0;
                 }
             }
             // ************************************************************************************************************************

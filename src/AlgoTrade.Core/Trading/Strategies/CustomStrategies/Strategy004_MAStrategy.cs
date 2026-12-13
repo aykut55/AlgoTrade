@@ -89,18 +89,30 @@ namespace AlgoTrade.Core.Trading.Strategies
             if (!IsInitialized)
                 return;
 
-            source = Indicators.Trend.ResolvePriceSource(priceSource);
-            ma1 = Indicators.MA.Calculate(source, maMethod, ma1Period);
-            ma2 = Indicators.MA.Calculate(source, maMethod, ma2Period);
-            ma3 = Indicators.MA.Calculate(source, maMethod, ma3Period);
-            ma4 = Indicators.MA.Calculate(source, maMethod, ma4Period);
-
-            if (source.Length != barCount || ma1.Length != barCount || ma2.Length != barCount ||
-                ma3.Length != barCount || ma4.Length != barCount)
+            try
             {
-                throw new InvalidOperationException(
-                    $"Seri uzunluklari uyusmuyor (barCount={barCount}): source={source.Length}, " +
-                    $"ma1={ma1.Length}, ma2={ma2.Length}, ma3={ma3.Length}, ma4={ma4.Length}");
+                source = Indicators.Trend.ResolvePriceSource(priceSource);
+                ma1 = Indicators.MA.Calculate(source, maMethod, ma1Period);
+                ma2 = Indicators.MA.Calculate(source, maMethod, ma2Period);
+                ma3 = Indicators.MA.Calculate(source, maMethod, ma3Period);
+                ma4 = Indicators.MA.Calculate(source, maMethod, ma4Period);
+
+                if (source.Length != barCount || ma1.Length != barCount || ma2.Length != barCount ||
+                    ma3.Length != barCount || ma4.Length != barCount)
+                {
+                    throw new InvalidOperationException(
+                        $"Seri uzunluklari uyusmuyor (barCount={barCount}): source={source.Length}, " +
+                        $"ma1={ma1.Length}, ma2={ma2.Length}, ma3={ma3.Length}, ma4={ma4.Length}");
+                }
+            }
+            catch (NotImplementedException)
+            {
+                LogWarning($"[{Name}] UYARI: MA/ResolvePriceSource indikatoru NotImplementedException firlatti. Strateji sinyal uretmeyecek.");
+                source = new double[barCount];
+                ma1 = new double[barCount];
+                ma2 = new double[barCount];
+                ma3 = new double[barCount];
+                ma4 = new double[barCount];
             }
         }
 
